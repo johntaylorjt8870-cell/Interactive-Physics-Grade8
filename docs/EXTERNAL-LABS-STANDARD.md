@@ -4,7 +4,7 @@
 **Applies to:** every external physics lab added to the Interactive Physics Grade 8 platform
 **Owner / approver:** repository owner (`johntaylorjt8870-cell`)
 **Authority:** this file. Conversation history, agent memory and chat transcripts are **not** authoritative.
-**Version:** 1.2 — 2026-11-27, verified against `main` @ `3d3c0e9fce9cea820036f4663627ff7d1ee14397`
+**Version:** 1.3 — 2026-11-27, verified against `main` @ `3d3c0e9fce9cea820036f4663627ff7d1ee14397`
 
 > **1.1 correction:** acceptance items A5, A6, B2 and §9.2 test item 9 were universal, which
 > contradicted Shape C (§4.3) — a platform-native lab has no separate artifact. They are now scoped
@@ -21,6 +21,15 @@
 > duplication. (4) §10.2 item 2 compared one directory to the source branch tip — it now reconciles
 > the *complete contribution* against the branch. No repository finding, screenshot or evidence claim
 > changed in 1.1 or 1.2.
+>
+> **1.3 correction:** cross-references only — no requirement changed in substance. (1) §6.7 cited
+> §9.2 *item 5* for the tracked-artifact assertion; item 5 is the universal metadata/authoritative-
+> manifest item, and the tracked-artifact assertion is *item 9*. Corrected. (2) §4.3's applicability
+> statement omitted the shape sub-items; it now reads "items 9 and 9b" (A/B) and "items 10–11b"
+> (Shape C). (3) §12 F2 listed "items 10–11" for Shape C, omitting 11b (platform manifest/lockfile
+> and reproducibility); it now reads 10–11b, and 9b was added for A/B. The same omitted range in
+> Appendix B's applicability sentence was corrected identically. The §9.2 reference note was also
+> corrected: the existing integration test covers item 9 only, **not** 9b.
 
 ---
 
@@ -366,9 +375,9 @@ Shapes A and B keep the lab independent, so they ship a built artifact of their 
 committed and tracked (§6.4). Shape C ships **no separate artifact**: its source is consumed by the
 platform build directly, so the deployable is the platform `dist/` itself.
 
-**The selected shape decides which acceptance items apply.** A5, A6, B2 and test item 9 in §9.2 are
-**Shapes A and B only**; A8, B4 and test items 10–11 in §9.2 are **Shape C only**. Every other
-requirement in this standard applies to all three shapes. Declare the shape in the report (§10.2
+**The selected shape decides which acceptance items apply.** A5, A6, B2 and test items 9 and 9b in
+§9.2 are **Shapes A and B only**; A8, B4 and test items 10–11b in §9.2 are **Shape C only**. Every
+other requirement in this standard applies to all three shapes. Declare the shape in the report (§10.2
 item 4) — an undeclared shape makes the checklist ambiguous and is itself a defect.
 
 **Where the lab's files live.** Two locations are distinguished, and only one of them is
@@ -680,7 +689,7 @@ The root `.gitignore` contains `dist/` and `node_modules/`. A bare `dist/` patte
   ```
 
 Either approach is acceptable. What is **not** acceptable is a PR where the author believes `dist/`
-was committed and it was not — for Shapes A and B the integration test in §9.2 (item 5) must assert
+was committed and it was not — for Shapes A and B the integration test in §9.2 (item 9) must assert
 the artifact is **tracked** (`git ls-files`), not merely present on disk.
 
 **Shape C is unaffected by this section:** it commits no `dist/` at all, so no negation rule is
@@ -1023,9 +1032,11 @@ assertions depend on the declared output shape (§4.3).
     than by a per-lab `npm ci`.
 
 `tests/almakhbar-integration.test.js` (12 tests, all passing) is the reference for the universal
-items 1–4 and 7–8, and for Shapes A/B items 9–9b (it reads the committed `dist/index.html` and
-asserts lab-specific content). **No Shape C lab exists yet**, so items 10–11b have no reference
-implementation — write them against the actual platform build, not against an imagined bundle.
+items 1–4 and 7–8, and for Shapes A/B item 9 (it reads the committed `dist/index.html` and asserts
+lab-specific content). It does **not** cover item 9b — the lab manifest and lockfile are not asserted
+by it, so a new lab must add that check. **No Shape C lab exists yet**, so items 10–11b have no
+reference implementation either — write them against the actual platform build, not against an
+imagined bundle.
 
 ### 9.3 Automated vs. manual — the bright line · **MANDATORY**
 
@@ -1239,7 +1250,9 @@ correct; Shape C proves the platform build genuinely contains and serves the int
 - [ ] **F1** `npm test` shows the same pre-existing failures as the recorded baseline and **no new
       ones** (§9.1).
 - [ ] **F2** Integration tests added per §9.2 and passing — universal items 1–8 for every shape,
-      plus item 9 (Shapes A/B) or items 10–11 (Shape C).
+      plus items 9 and 9b (Shapes A/B: tracked artifact, own manifest/lockfile) or items 10–11b
+      (Shape C: platform build contains the lab, shared modules reused, platform manifest/lockfile
+      authoritative and reproducible).
 - [ ] **F3** `INTEGRATION-REPORT.md` complete (§10), located in the lab directory.
 - [ ] **F4** Exactly one lab changed; no unrelated modifications (§11.1).
 - [ ] **F5** No secrets, credentials or unapproved personal data (§2 P7).
@@ -1385,8 +1398,8 @@ None.  <!-- or the §4.6 declaration + owner approval quote -->
 
 ## 4. Integration architecture
 Shape <A|B|C> because <reason>. Isolation: <iframe | direct mount>. Chrome: <bar height, links>.
-This declaration decides which acceptance items apply (A5/A6/B2 and test item 9 are A/B only;
-A8/B4 and test items 10–11 are Shape C only).
+This declaration decides which acceptance items apply (A5/A6/B2 and test items 9, 9b are A/B only;
+A8/B4 and test items 10–11b are Shape C only).
 
 ## 5. Build
 
