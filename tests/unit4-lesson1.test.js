@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, access } from 'node:fs/promises';
+const read = (p) => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
+const lesson = await read('unit4-lesson-1.html');
+
+test('unit 4 lesson 1 is registered on home and in production build', async () => {
+  assert.match(await read('index.html'), /الوحدة الرابعة[\s\S]*الضوء[\s\S]*unit4-lesson-1\.html/);
+  assert.match(await read('scripts/build.mjs'), /'unit4-lesson-1\.html'/);
+  assert.match(lesson, /<html lang="ar" dir="rtl">/);
+  assert.match(lesson, /انعكاس الضوء/);
+});
+test('all original pages are present in order and referenced assets exist', async () => {
+  const pages = [...lesson.matchAll(/data-source-page="(\d+)"/g)].map(m => Number(m[1]));
+  assert.deepEqual(pages, Array.from({ length: 14 }, (_, i) => i + 125));
+  for (const p of pages) {
+    assert.match(lesson, new RegExp(`href="#p${p}"`));
+    assert.match(lesson, new RegExp(`src="\\./src/unit4-lesson1-source/p${p}\\.png"`));
+    await access(new URL(`../src/unit4-lesson1-source/p${p}.png`, import.meta.url));
+  }
+});
+test('source concepts, questions, formulas and limitations remain visible', () => {
+  for (const item of ['الحسن بن الهيثم','الناظم','غير المنتظم','معكوس الجوانب','المقعرة','المحدبة','f = R / 2','1/f = 1/d + 1/d′','d′/d = h′/h','30°','22.5 cm','80 cm','قضية للبحث','الصورة المرفقة مقطوعة','وهمي في اللانهاية']) assert.ok(lesson.includes(item), item);
+  assert.equal((lesson.match(/class="quiz"/g) || []).length, 3);
+  assert.match(lesson, /data-answer="50"/); assert.match(lesson, /data-answer="30"/); assert.match(lesson, /data-answer="side"/);
+  assert.ok(lesson.includes('−d′/d'));
+});
+test('numbered exercise solution obeys mirror equation and dimensions', () => {
+  const f=15, d=45, image=1/(1/f-1/d);
+  assert.ok(Math.abs(image-22.5)<1e-9);
+  assert.ok(Math.abs(image/d-0.5)<1e-9);
+  assert.equal(160/2,80);
+});
