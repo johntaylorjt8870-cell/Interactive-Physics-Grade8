@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" role="img" aria-labelledby="title desc">
+<title id="title">الجسم وخياله في المرآة المستوية</title><desc id="desc">جسم أمام المرآة وخيال وهمي صحيح مساو له خلفها. الجسم والخيال على بعدين متساويين من المرآة.</desc>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#bd7040"/></marker></defs>
+<rect width="640" height="300" rx="20" fill="#f3f8f4"/><path d="M60 220H580" stroke="#819b90" stroke-width="2"/><path d="M320 50V236" stroke="#39a2b2" stroke-width="9"/><path d="M160 220V85" stroke="#bd7040" stroke-width="5" marker-end="url(#tip)"/><path d="M480 220V85" stroke="#bd7040" stroke-width="5" stroke-dasharray="8 5" marker-end="url(#tip)"/><path d="M160 246H320M320 246H480" stroke="#4d756b" stroke-width="2"/><path d="M160 239V253M320 239V253M480 239V253" stroke="#4d756b" stroke-width="2"/>
+<g fill="#173c38" font-family="Tahoma,Arial,sans-serif" font-size="19" text-anchor="middle" direction="rtl"><text x="160" y="70">الجسم</text><text x="480" y="70">الخيال الوهمي</text><text x="320" y="32">المرآة المستوية</text><text x="240" y="275">بعد الجسم</text><text x="400" y="275">بعد الخيال</text></g>
+</svg>
