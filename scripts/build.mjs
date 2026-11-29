@@ -11,6 +11,7 @@ await rm(outputDirectory, { recursive: true, force: true });
 await mkdir(resolve(outputDirectory, 'src'), { recursive: true });
 
 await cp(resolve(projectDirectory, 'index.html'), resolve(outputDirectory, 'index.html'));
+await cp(resolve(projectDirectory, 'unit4-lesson-1.html'), resolve(outputDirectory, 'unit4-lesson-1.html'));
 await cp(resolve(projectDirectory, 'lesson-1.html'), resolve(outputDirectory, 'lesson-1.html'));
 await cp(resolve(projectDirectory, 'appendices.html'), resolve(outputDirectory, 'appendices.html'));
 await cp(resolve(projectDirectory, 'physics-in-life.html'), resolve(outputDirectory, 'physics-in-life.html'));
