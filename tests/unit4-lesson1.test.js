@@ -31,3 +31,24 @@ test('numbered exercise solution obeys mirror equation and dimensions', () => {
   assert.ok(Math.abs(image/d-0.5)<1e-9);
   assert.equal(160/2,80);
 });
+
+test('page 126 keeps only visible experiment steps and explicitly marks the source gap', () => {
+  const page = lesson.match(/<section class="page" id="p126"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(page);
+  assert.match(page, /أحدد نقطة أمام المرآة وأسلط ضوء الليزر نحو المرآة/);
+  assert.match(page, /الصورة المرفقة مقطوعة عند نهاية الخطوة الثالثة/);
+  const steps = page.match(/<ol>([\s\S]*?)<\/ol>/)?.[1];
+  assert.equal((steps.match(/<li>/g) ?? []).length, 3);
+});
+
+test('page 131 questions and the printed page 135 sign table remain accessible as text', () => {
+  const p131 = lesson.match(/<section class="page" id="p131"[\s\S]*?<\/section>/)?.[0];
+  const p135 = lesson.match(/<section class="page" id="p135"[\s\S]*?<\/section>/)?.[0];
+  assert.match(p131, /أسئلة الجدول الأربعة/);
+  assert.match(p131, /يبدو كأنه مار من مركز المرآة المحدبة/);
+  assert.match(p131, /موازياً للمحور الرئيسي للمرآة المقعرة/);
+  assert.match(p135, /جدول الإشارات في الكتاب/);
+  assert.match(p135, /<th scope="row">بعد الجسم<\/th><td>\+<\/td><td>−<\/td><td>\+<\/td><td>−<\/td>/);
+  assert.match(p135, /<th scope="row">البعد المحرقي<\/th><td colspan="2">\+<\/td><td colspan="2">−<\/td>/);
+  assert.match(p135, /كما طُبع/);
+});
