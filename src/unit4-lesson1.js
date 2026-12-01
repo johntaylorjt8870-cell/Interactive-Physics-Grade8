@@ -1,16 +1,18 @@
 const pages = [...document.querySelectorAll('.page[data-source-page]')];
 const pageMap = document.querySelector('#page-map');
-const stageTitle = document.querySelector('#stage-title');
-const stagePage = document.querySelector('#stage-page');
+const pageHeading = document.querySelector('#page-heading');
+const pageNumber = document.querySelector('#page-number');
+const sectionKicker = document.querySelector('#section-kicker');
 const progressMeter = document.querySelector('#progress-meter');
 const progressFill = document.querySelector('#progress-fill');
 const progressCount = document.querySelector('#progress-count');
 const progressCaption = document.querySelector('#progress-caption');
+const mobileFill = document.querySelector('#mobile-progress-fill');
 const previousButton = document.querySelector('#previous-step');
 const nextButton = document.querySelector('#next-step');
-const previousTitle = document.querySelector('#previous-title');
-const nextTitle = document.querySelector('#next-title');
-const stepPosition = document.querySelector('#step-position');
+const previousLabel = document.querySelector('#previous-label');
+const nextLabel = document.querySelector('#next-label');
+const controlCenter = document.querySelector('#control-center');
 const groups = [
   { first: 125, last: 127, label: 'الجزء الأول · أساسيات انعكاس الضوء' },
   { first: 128, last: 130, label: 'الجزء الثاني · المرايا والصورة المحرقية' },
@@ -34,8 +36,9 @@ function renderPage(index, { updateHistory = false, focusHeading = false } = {})
   if (!Number.isInteger(index) || index < 0 || index >= pages.length) return false;
   activeIndex = index;
   const page = pages[index];
-  const pageNumber = Number(page.dataset.sourcePage);
-  const group = groups.find((item) => pageNumber >= item.first && pageNumber <= item.last);
+  const sourcePage = Number(page.dataset.sourcePage);
+  const group = groups.find((item) => sourcePage >= item.first && sourcePage <= item.last);
+  const completion = ((index + 1) / pages.length) * 100;
 
   pages.forEach((item, itemIndex) => {
     item.hidden = itemIndex !== activeIndex;
@@ -47,27 +50,28 @@ function renderPage(index, { updateHistory = false, focusHeading = false } = {})
     else link.removeAttribute('aria-current');
   });
 
-  stageTitle.textContent = titleFor(page);
-  stagePage.textContent = String(pageNumber);
-  document.querySelector('#stage-kicker').textContent = group?.label ?? 'الوحدة الرابعة · الدرس الأول';
+  pageHeading.textContent = titleFor(page);
+  pageNumber.textContent = String(sourcePage);
+  sectionKicker.textContent = group?.label ?? 'الوحدة الرابعة · الدرس الأول';
   progressMeter.setAttribute('aria-valuenow', String(index + 1));
-  progressMeter.setAttribute('aria-valuetext', `الصفحة ${pageNumber} من ${pages.at(-1).dataset.sourcePage}`);
-  progressFill.style.width = `${((index + 1) / pages.length) * 100}%`;
+  progressMeter.setAttribute('aria-valuetext', `الصفحة ${sourcePage} من ${pages.at(-1).dataset.sourcePage}`);
+  progressFill.style.width = `${completion}%`;
+  if (mobileFill) mobileFill.style.width = `${completion}%`;
   progressCount.textContent = `${String(index + 1).padStart(2, '0')} / ${String(pages.length).padStart(2, '0')}`;
-  progressCaption.textContent = `الصفحة ${pageNumber} من ${pages.at(-1).dataset.sourcePage}`;
-  stepPosition.textContent = `الصفحة ${index + 1} من ${pages.length}`;
+  progressCaption.textContent = `الصفحة ${sourcePage} من ${pages.at(-1).dataset.sourcePage}`;
+  controlCenter.textContent = `الصفحة ${index + 1} من ${pages.length}`;
 
   const previous = pages[index - 1];
   const next = pages[index + 1];
   previousButton.disabled = !previous;
   nextButton.disabled = !next;
-  previousTitle.textContent = previous ? titleFor(previous) : 'بداية الدرس';
-  nextTitle.textContent = next ? titleFor(next) : 'نهاية الدرس';
+  previousLabel.textContent = previous ? titleFor(previous) : 'بداية الدرس';
+  nextLabel.textContent = next ? titleFor(next) : 'نهاية الدرس';
 
   if (updateHistory) window.history.pushState({ page: page.id }, '', `#${page.id}`);
   if (focusHeading) {
-    stageTitle.focus({ preventScroll: true });
-    stageTitle.scrollIntoView({ block: 'start' });
+    pageHeading.focus({ preventScroll: true });
+    pageHeading.scrollIntoView({ block: 'start' });
   }
   return true;
 }
