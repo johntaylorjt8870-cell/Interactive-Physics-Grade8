@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 const read = (p) => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
 const lesson = await read('unit4-lesson-1.html');
+const runtime = await read('src/unit4-lesson1.js');
 
 test('unit 4 lesson 1 is registered on home and in production build', async () => {
   assert.match(await read('index.html'), /الوحدة الرابعة[\s\S]*الضوء[\s\S]*unit4-lesson-1\.html/);
@@ -77,4 +78,36 @@ test('signed mirror distances and magnification match the stated convention', ()
   assert.ok(Math.abs(-virtual/45-0.25)<1e-9);
   assert.match(lesson, /m = h′\/h = −d′\/d/);
   assert.match(lesson, /d′ &lt; 0/);
+});
+
+test('the new lesson map accounts for every page, uses one-page-at-a-time semantics and exposes the home route', () => {
+  const links = [...lesson.matchAll(/class="map-link" href="#p(\d+)" data-target="p\d+"/g)].map((match) => Number(match[1]));
+  assert.deepEqual(links, Array.from({ length: 14 }, (_, index) => index + 125));
+  assert.equal((lesson.match(/class="map-group"/g) ?? []).length, 5);
+  assert.equal((lesson.match(/class="page"[^>]* aria-current="step"/g) ?? []).length, 0, 'active state is applied by the runtime, not falsely pre-marked on hidden sections');
+  assert.equal((lesson.match(/class="page"[^>]* hidden/g) ?? []).length, 13, 'the thirteen inactive pages are hidden before JavaScript boots');
+  assert.match(lesson, /id="progress-meter"[^>]*role="progressbar"[^>]*aria-valuemin="1"[^>]*aria-valuemax="14"[^>]*aria-valuenow="1"/);
+  assert.match(lesson, /id="previous-step"[^>]*disabled/);
+  assert.match(lesson, /id="next-step"/);
+  assert.ok((lesson.match(/href="\.\/"/g) ?? []).length >= 3, 'header, page controls and footer return to the home application');
+});
+
+test('navigation runtime updates URL, active section, progress and edge controls on user actions', () => {
+  assert.match(runtime, /function renderPage\(index/);
+  assert.match(runtime, /item\.hidden = itemIndex !== activeIndex/);
+  assert.match(runtime, /setAttribute\('aria-current', 'step'\)/);
+  assert.match(runtime, /history\.pushState\(\{ page: page\.id \}/);
+  assert.match(runtime, /addEventListener\('popstate'/);
+  assert.match(runtime, /previousButton\.addEventListener\('click'/);
+  assert.match(runtime, /nextButton\.addEventListener\('click'/);
+  assert.match(runtime, /event\.key === 'PageDown'/);
+});
+
+test('assessment interaction provides empty, correct and incorrect feedback states and a complete reset path', () => {
+  assert.equal((lesson.match(/class="quiz"/g) ?? []).length, 3);
+  for (const state of ['hint', 'correct', 'incorrect']) assert.ok(runtime.includes(`'${state}'`), `feedback state ${state}`);
+  assert.match(runtime, /quiz\.querySelector\('\.check'\).*addEventListener\('click'/);
+  assert.match(runtime, /quiz\.querySelector\('\.reset'\).*addEventListener\('click'/);
+  assert.match(runtime, /input\.checked = false/);
+  assert.ok(runtime.includes("input.addEventListener('change', clearFeedback);"), 'a changed answer clears stale feedback');
 });
