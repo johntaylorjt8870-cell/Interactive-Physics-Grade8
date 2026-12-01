@@ -1,18 +1,145 @@
-// Book questions: feedback appears only after a selected answer is checked.
+const pages = [...document.querySelectorAll('.page[data-source-page]')];
+const pageMap = document.querySelector('#page-map');
+const stageTitle = document.querySelector('#stage-title');
+const stagePage = document.querySelector('#stage-page');
+const progressMeter = document.querySelector('#progress-meter');
+const progressFill = document.querySelector('#progress-fill');
+const progressCount = document.querySelector('#progress-count');
+const progressCaption = document.querySelector('#progress-caption');
+const previousButton = document.querySelector('#previous-step');
+const nextButton = document.querySelector('#next-step');
+const previousTitle = document.querySelector('#previous-title');
+const nextTitle = document.querySelector('#next-title');
+const stepPosition = document.querySelector('#step-position');
+const groups = [
+  { first: 125, last: 127, label: 'الجزء الأول · أساسيات انعكاس الضوء' },
+  { first: 128, last: 130, label: 'الجزء الثاني · المرايا والصورة المحرقية' },
+  { first: 131, last: 134, label: 'الجزء الثالث · تكوّن الأخيلة' },
+  { first: 135, last: 136, label: 'الجزء الرابع · القوانين وتطبيقاتها' },
+  { first: 137, last: 138, label: 'الجزء الخامس · مراجعة واختبر نفسي' },
+];
+let activeIndex = 0;
+
+function indexFromHash(hash) {
+  const match = /^#p(\d{3})$/.exec(hash || '');
+  if (!match) return -1;
+  return pages.findIndex((page) => page.id === `p${match[1]}`);
+}
+
+function titleFor(page) {
+  return page.querySelector('h2')?.textContent.trim() ?? '';
+}
+
+function renderPage(index, { updateHistory = false, focusHeading = false } = {}) {
+  if (!Number.isInteger(index) || index < 0 || index >= pages.length) return false;
+  activeIndex = index;
+  const page = pages[index];
+  const pageNumber = Number(page.dataset.sourcePage);
+  const group = groups.find((item) => pageNumber >= item.first && pageNumber <= item.last);
+
+  pages.forEach((item, itemIndex) => {
+    item.hidden = itemIndex !== activeIndex;
+    if (itemIndex === activeIndex) item.setAttribute('aria-current', 'step');
+    else item.removeAttribute('aria-current');
+  });
+  pageMap.querySelectorAll('.map-link').forEach((link) => {
+    if (link.dataset.target === page.id) link.setAttribute('aria-current', 'step');
+    else link.removeAttribute('aria-current');
+  });
+
+  stageTitle.textContent = titleFor(page);
+  stagePage.textContent = String(pageNumber);
+  document.querySelector('#stage-kicker').textContent = group?.label ?? 'الوحدة الرابعة · الدرس الأول';
+  progressMeter.setAttribute('aria-valuenow', String(index + 1));
+  progressMeter.setAttribute('aria-valuetext', `الصفحة ${pageNumber} من ${pages.at(-1).dataset.sourcePage}`);
+  progressFill.style.width = `${((index + 1) / pages.length) * 100}%`;
+  progressCount.textContent = `${String(index + 1).padStart(2, '0')} / ${String(pages.length).padStart(2, '0')}`;
+  progressCaption.textContent = `الصفحة ${pageNumber} من ${pages.at(-1).dataset.sourcePage}`;
+  stepPosition.textContent = `الصفحة ${index + 1} من ${pages.length}`;
+
+  const previous = pages[index - 1];
+  const next = pages[index + 1];
+  previousButton.disabled = !previous;
+  nextButton.disabled = !next;
+  previousTitle.textContent = previous ? titleFor(previous) : 'بداية الدرس';
+  nextTitle.textContent = next ? titleFor(next) : 'نهاية الدرس';
+
+  if (updateHistory) window.history.pushState({ page: page.id }, '', `#${page.id}`);
+  if (focusHeading) {
+    stageTitle.focus({ preventScroll: true });
+    stageTitle.scrollIntoView({ block: 'start' });
+  }
+  return true;
+}
+
+function goToHash({ focusHeading = true } = {}) {
+  const index = indexFromHash(window.location.hash);
+  if (index >= 0) renderPage(index, { focusHeading });
+}
+
+document.addEventListener('click', (event) => {
+  const pageLink = event.target.closest('a[href^="#p"]');
+  if (!pageLink) return;
+  const index = indexFromHash(pageLink.hash);
+  if (index < 0) return;
+  event.preventDefault();
+  renderPage(index, { updateHistory: true, focusHeading: true });
+});
+
+previousButton.addEventListener('click', () => {
+  if (activeIndex > 0) renderPage(activeIndex - 1, { updateHistory: true, focusHeading: true });
+});
+nextButton.addEventListener('click', () => {
+  if (activeIndex < pages.length - 1) renderPage(activeIndex + 1, { updateHistory: true, focusHeading: true });
+});
+
+window.addEventListener('popstate', () => goToHash());
+window.addEventListener('hashchange', () => goToHash());
+document.addEventListener('keydown', (event) => {
+  if (!['PageUp', 'PageDown'].includes(event.key)) return;
+  if (event.target.closest('input, textarea, button, select, [contenteditable="true"]')) return;
+  const nextIndex = activeIndex + (event.key === 'PageDown' ? 1 : -1);
+  if (nextIndex < 0 || nextIndex >= pages.length) return;
+  event.preventDefault();
+  renderPage(nextIndex, { updateHistory: true, focusHeading: true });
+});
+
+// Keep quiz feedback explicit: students decide when to check; changing an answer
+// or resetting clears stale feedback so it can never describe a different choice.
 document.querySelectorAll('.quiz').forEach((quiz) => {
   const feedback = quiz.querySelector('.feedback');
-  quiz.querySelectorAll('input').forEach((input) => {
-    input.addEventListener('change', () => { feedback.textContent = ''; });
-  });
-  quiz.querySelector('.check').addEventListener('click', () => {
-    const selected = quiz.querySelector('input:checked');
-    if (!selected) { feedback.textContent = 'اختر إجابة أولاً.'; return; }
-    feedback.textContent = selected.value === quiz.dataset.answer
-      ? `إجابة صحيحة. ${quiz.dataset.explanation}`
-      : 'حاول مرة أخرى؛ راجع القاعدة في الدرس.';
-  });
-  quiz.querySelector('.reset').addEventListener('click', () => {
-    quiz.querySelectorAll('input').forEach((input) => { input.checked = false; });
+  const clearFeedback = () => {
     feedback.textContent = '';
+    feedback.removeAttribute('data-state');
+  };
+  quiz.querySelectorAll('input[type="radio"]').forEach((input) => {
+    input.addEventListener('change', clearFeedback);
+  });
+  quiz.querySelector('.check')?.addEventListener('click', () => {
+    const selected = quiz.querySelector('input[type="radio"]:checked');
+    if (!selected) {
+      feedback.dataset.state = 'hint';
+      feedback.textContent = 'اختر إجابة أولاً، ثم اضغط «تحقق».';
+      return;
+    }
+    if (selected.value === quiz.dataset.answer) {
+      feedback.dataset.state = 'correct';
+      feedback.textContent = `إجابة صحيحة. ${quiz.dataset.explanation}`;
+    } else {
+      feedback.dataset.state = 'incorrect';
+      feedback.textContent = 'ليست هذه الإجابة؛ راجع القاعدة وحاول مرة أخرى.';
+    }
+  });
+  quiz.querySelector('.reset')?.addEventListener('click', () => {
+    quiz.querySelectorAll('input[type="radio"]').forEach((input) => { input.checked = false; });
+    clearFeedback();
   });
 });
+
+if (pages.length) {
+  const initialIndex = indexFromHash(window.location.hash);
+  renderPage(initialIndex >= 0 ? initialIndex : 0);
+  if (initialIndex < 0 && window.location.hash.startsWith('#p')) {
+    window.history.replaceState({ page: pages[0].id }, '', `#${pages[0].id}`);
+  }
+}
