@@ -1,3 +1,20 @@
+import { tex, formula } from './math.js';
+
+function hydrateMath() {
+  for (const el of document.querySelectorAll('.math-tex[data-tex]')) {
+    const source = el.dataset.tex;
+    const label = el.dataset.label || source;
+    el.outerHTML = tex(source, label);
+  }
+  for (const el of document.querySelectorAll('.math-tex-display[data-tex]')) {
+    const source = el.dataset.tex;
+    const label = el.dataset.label || source;
+    el.outerHTML = formula(source, label);
+  }
+}
+
+hydrateMath();
+
 const pages = [...document.querySelectorAll('.page[data-source-page]')];
 const pageMap = document.querySelector('#page-map');
 const pageHeading = document.querySelector('#page-heading');
