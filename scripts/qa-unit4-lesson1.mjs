@@ -63,12 +63,12 @@ try {
     // Exercise both directions and the URL-backed progress state through the whole lesson.
     await page.locator('#next-step').click();
     assert.equal(new URL(page.url()).hash, '#p126');
-    assert.equal(await page.locator('#stage-page').textContent(), '126');
+    assert.equal(await page.locator('#page-number').textContent(), '126');
     await page.locator('#previous-step').click();
     assert.equal(new URL(page.url()).hash, '#p125');
     await page.locator('a.map-link[data-target="p127"]').click();
     assert.equal(new URL(page.url()).hash, '#p127');
-    assert.equal(await page.locator('#stage-kicker').textContent(), groupFor(127));
+    assert.equal(await page.locator('#section-kicker').textContent(), groupFor(127));
     await page.goBack();
     await page.waitForFunction(() => location.hash === '#p125');
     await page.locator('a.map-link[data-target="p127"]').click();
@@ -82,9 +82,9 @@ try {
       assert.equal(await page.locator('.page:not([hidden])').count(), 1, `page ${number} is the only visible lesson section`);
       assert.equal(await section.getAttribute('aria-current'), 'step', `page ${number} has active semantics`);
       assert.equal(await page.locator('.map-link[aria-current="step"]').getAttribute('data-target'), `p${number}`, `page ${number} is active in the map`);
-      assert.equal(await page.locator('#stage-page').textContent(), String(number));
+      assert.equal(await page.locator('#page-number').textContent(), String(number));
       assert.equal(await page.locator('#progress-meter').getAttribute('aria-valuenow'), String(number - 124));
-      assert.equal(await page.locator('#stage-kicker').textContent(), groupFor(number));
+      assert.equal(await page.locator('#section-kicker').textContent(), groupFor(number));
       assert.equal(await page.locator('#previous-step').isDisabled(), number === 125);
       assert.equal(await page.locator('#next-step').isDisabled(), number === 138);
 
@@ -116,7 +116,7 @@ try {
       assert.equal(metrics.documentWidth, width, `page ${number} does not cause horizontal document overflow`);
       assert.ok(metrics.activePageWidth <= metrics.mainWidth, `page ${number} fits the lesson panel`);
       assert.equal(metrics.overflowingTables, 0, `page ${number} tables remain within their scroll containers`);
-      pageChecks.push({ page: number, heading: await page.locator('#stage-title').textContent(), images, ...metrics });
+      pageChecks.push({ page: number, heading: await page.locator('#page-heading').textContent(), images, ...metrics });
 
       await sourceSummary.click();
       const capture = async (suffix, selector) => {
@@ -151,7 +151,7 @@ try {
       assert.equal(new URL(page.url()).hash, `#p${number}`, `previous returns to page ${number}`);
       assert.equal(await page.locator('.page[aria-current="step"]').getAttribute('id'), `p${number}`);
     }
-    await page.locator('#stage-title').focus();
+    await page.locator('#page-heading').focus();
     await page.keyboard.press('PageDown');
     assert.equal(new URL(page.url()).hash, '#p126', 'Page Down moves forward outside form controls');
     await page.keyboard.press('PageUp');
@@ -191,7 +191,7 @@ try {
 
     const returnLinks = await page.locator('a[href="./"]').count();
     assert.ok(returnLinks >= 3, 'visible return-to-home links exist in the header, page controls and footer');
-    const homeRoute = await page.locator('.home-link').evaluate((link) => new URL(link.href).pathname);
+    const homeRoute = await page.locator('.topbar-links a[href="./"]').first().evaluate((link) => new URL(link.href).pathname);
     assert.equal(homeRoute, '/', 'the persistent header return path resolves to the application home route');
     const homeIsAvailable = await page.evaluate(async () => (await fetch('./', { method: 'HEAD' })).ok);
     assert.equal(homeIsAvailable, true, 'the return path responds successfully from the running application');
